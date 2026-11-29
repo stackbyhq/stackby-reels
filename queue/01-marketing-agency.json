@@ -2,9 +2,9 @@
  "name": "01-marketing-agency",
  "title": "Marketing Agency Client Portal",
  "at": "2026-11-29T07:00:00Z",
- "status": "partial",
+ "status": "failed",
  "queued_at": "2026-11-21T21:10:46Z",
- "attempts": 2,
+ "attempts": 3,
  "platforms": {
   "instagram": {
    "status": "posted",
@@ -17,13 +17,13 @@
   "youtube_short": {
    "status": "failed",
    "error": "YouTube auth failed: invalid_grant Token has been expired or revoked.",
-   "failed_at": "2026-11-29T16:13:59Z"
+   "failed_at": "2026-11-29T16:21:57Z"
   },
   "youtube_long": {
    "status": "failed",
    "error": "YouTube auth failed: invalid_grant Token has been expired or revoked.",
-   "failed_at": "2026-11-29T16:14:00Z"
+   "failed_at": "2026-11-29T16:21:57Z"
   }
  },
- "updated_at": "2026-11-29T16:14:00Z"
+ "updated_at": "2026-11-29T16:21:57Z"
 }
