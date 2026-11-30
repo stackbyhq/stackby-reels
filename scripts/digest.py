@@ -120,6 +120,7 @@ def build(posted, queue, prev, t):
 
     # 6. anything that needs a human
     problems = [f"{i['title']} ({i['status']})" for i in queue if i.get("status") in ("failed", "partial")]
+    problems += [f"{i['title']}: {i['hold_reason']}" for i in queue if i.get("status") == "hold" and i.get("hold_reason")]
     problems += [f"{i['title']}: {PLAT[p]} is private" for i in posted for p in ("youtube_short", "youtube_long")
                  if i["platforms"].get(p, {}).get("privacy") == "private"]
     overdue = [i["title"] for i in queue if i.get("status") == "queued" and i.get("at") and t - parse(i["at"]) > dt.timedelta(hours=3)]

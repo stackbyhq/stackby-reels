@@ -64,15 +64,41 @@ def post_one(item):
             traceback.print_exc()
             p[plat] = {"status": "failed", "error": str(e)[:500], "failed_at": iso(now())}
     ok = all(v.get("status") == "posted" for v in p.values())
-    item["status"] = "posted" if ok else ("failed" if item["attempts"] >= MAX_ATTEMPTS else "partial")
+    login = [k for k, v in p.items() if v.get("status") == "failed" and "invalid_grant" in (v.get("error") or "")]
+    if login and not ok:
+        # an expired login is not the video's fault: park it instead of using up its retries
+        item["attempts"] -= 1
+        item["status"] = "hold"
+        item["hold_reason"] = "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue"
+    else:
+        item["status"] = "posted" if ok else ("failed" if item["attempts"] >= MAX_ATTEMPTS else "partial")
     item["updated_at"] = iso(now())
     return item, files
 
 
-def post_ig(name, files, meta):
-    rel_id, urls, tag = hosting.host(name, {k: v for k, v in (("video", files["reel.mp4"]), ("cover", files.get("cover.jpg"))) if v})
+def cover_url(name):
+    """Instagram only applies a cover it can read as an image: GitHub release downloads are served as
+    application/octet-stream and get ignored, so use the raw file on the (public) media branch, served as image/jpeg."""
+    import requests
+    from common import gh_repo
+    url = f"https://raw.githubusercontent.com/{gh_repo()}/media/media/{name}/cover.jpg"
     try:
-        return IG.publish_reel(urls["video"], meta["caption"], urls.get("cover"), meta.get("first_comment"))
+        r = requests.head(url, timeout=30, allow_redirects=True)
+        if r.ok and r.headers.get("content-type", "").startswith("image/"):
+            return url
+        print(f"cover not reachable as an image ({r.status_code} {r.headers.get('content-type')}): {url}")
+    except requests.RequestException as e:
+        print("cover check failed:", e)
+    return None
+
+
+def post_ig(name, files, meta):
+    cover = cover_url(name) if files.get("cover.jpg") else None
+    rel_id, urls, tag = hosting.host(name, {"video": files["reel.mp4"]})
+    try:
+        res = IG.publish_reel(urls["video"], meta["caption"], cover, meta.get("first_comment"))
+        res["cover_url"] = cover
+        return res
     finally:
         hosting.unhost(rel_id, tag)
 
@@ -118,7 +144,7 @@ def main():
             telegram.send(f"✅ {CHANNEL} posted: {item['title']}\n\n{summary(item)}", video=files.get("reel.mp4"))
         else:
             write(os.path.join(QUEUE, f"{name}.json"), item)
-            retry = "will retry on the next run" if item["status"] == "partial" else "gave up after 3 attempts, fix and re-queue"
+            retry = {"partial": "will retry on the next run", "hold": item.get("hold_reason", "on hold")}.get(item["status"], "gave up after 3 attempts, fix and re-queue")
             telegram.send(f"❌ {CHANNEL}: problem posting {item['title']} ({retry})\n\n{summary(item) if 'platforms' in item else item.get('error')}")
         git_commit_push(["queue", "posted"], f"posted: {name} ({item['status']}) [skip ci]")
     try:
