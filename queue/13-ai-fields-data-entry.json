@@ -2,9 +2,9 @@
  "name": "13-ai-fields-data-entry",
  "title": "AI Fields: Data Entry, Classification & Summaries",
  "at": "2026-11-30T07:00:00Z",
- "status": "partial",
+ "status": "failed",
  "queued_at": "2026-11-26T17:04:42Z",
- "attempts": 2,
+ "attempts": 3,
  "platforms": {
   "instagram": {
    "status": "posted",
@@ -17,13 +17,13 @@
   "youtube_short": {
    "status": "failed",
    "error": "YouTube auth failed: invalid_grant Token has been expired or revoked.",
-   "failed_at": "2026-11-30T20:12:34Z"
+   "failed_at": "2026-11-30T20:21:12Z"
   },
   "youtube_long": {
    "status": "failed",
    "error": "YouTube auth failed: invalid_grant Token has been expired or revoked.",
-   "failed_at": "2026-11-30T20:12:34Z"
+   "failed_at": "2026-11-30T20:21:12Z"
   }
  },
- "updated_at": "2026-11-30T20:12:34Z"
+ "updated_at": "2026-11-30T20:21:12Z"
 }
