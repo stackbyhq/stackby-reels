@@ -2,18 +2,30 @@
  "name": "02-solar-crm",
  "title": "Solar Order Management & CRM",
  "at": "2026-12-06T14:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "posted",
+   "posted_at": "2026-12-06T21:36:47Z",
+   "id": "18105353084401363",
+   "url": "https://www.instagram.com/reel/Dgn1XEhIxl-/",
+   "username": "stackbyhq",
+   "comment_error": null,
+   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/02-solar-crm/cover.jpg"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Token has been expired or revoked.",
+   "failed_at": "2026-12-06T21:36:47Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Token has been expired or revoked.",
+   "failed_at": "2026-12-06T21:36:47Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2026-12-06T21:36:47Z"
 }
