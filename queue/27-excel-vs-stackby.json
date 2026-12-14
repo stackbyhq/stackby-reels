@@ -2,18 +2,26 @@
  "name": "27-excel-vs-stackby",
  "title": "Excel vs Stackby",
  "at": "2026-12-13T14:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "failed",
+   "error": "Instagram 17841407791849179/media: An unknown error has occurred. (code 1, sub None)",
+   "failed_at": "2026-12-14T04:46:01Z"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-14T04:46:01Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-14T04:46:01Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2026-12-14T04:46:01Z"
 }
