@@ -2,18 +2,30 @@
  "name": "12-monday-vs-stackby",
  "title": "monday.com vs Stackby",
  "at": "2026-12-18T14:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2026-11-26T16:46:07Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "posted",
+   "posted_at": "2026-12-18T18:34:57Z",
+   "id": "18138342886699950",
+   "url": "https://www.instagram.com/reel/DhGaEl1hwpI/",
+   "username": "stackbyhq",
+   "comment_error": null,
+   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/12-monday-vs-stackby/cover.jpg"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-18T18:34:58Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-18T18:34:58Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2026-12-18T18:34:58Z"
 }
