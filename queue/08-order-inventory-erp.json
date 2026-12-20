@@ -2,18 +2,30 @@
  "name": "08-order-inventory-erp",
  "title": "Order & Inventory ERP",
  "at": "2026-12-20T14:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "posted",
+   "posted_at": "2026-12-20T18:07:04Z",
+   "id": "18116320520185764",
+   "url": "https://www.instagram.com/reel/DhLgdnOhino/",
+   "username": "stackbyhq",
+   "comment_error": null,
+   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/08-order-inventory-erp/cover.jpg"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-20T18:07:04Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-20T18:07:05Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2026-12-20T18:07:05Z"
 }
