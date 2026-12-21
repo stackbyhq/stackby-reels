@@ -2,18 +2,30 @@
  "name": "15-introducing-myra-ai",
  "title": "Introducing Myra AI by Stackby",
  "at": "2026-12-21T14:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2026-11-26T17:04:42Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "posted",
+   "posted_at": "2026-12-21T21:56:32Z",
+   "id": "18121227320276950",
+   "url": "https://www.instagram.com/reel/DhOfjqThCS3/",
+   "username": "stackbyhq",
+   "comment_error": null,
+   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/15-introducing-myra-ai/cover.jpg"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-21T21:56:32Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-21T21:56:33Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2026-12-21T21:56:33Z"
 }
