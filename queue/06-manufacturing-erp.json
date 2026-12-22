@@ -2,18 +2,30 @@
  "name": "06-manufacturing-erp",
  "title": "Manufacturing ERP",
  "at": "2026-12-22T14:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "posted",
+   "posted_at": "2026-12-22T20:08:29Z",
+   "id": "17908686156609223",
+   "url": "https://www.instagram.com/reel/DhQ38S6p4Bb/",
+   "username": "stackbyhq",
+   "comment_error": null,
+   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/06-manufacturing-erp/cover.jpg"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-22T20:08:30Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2026-12-22T20:08:30Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2026-12-22T20:08:30Z"
 }
