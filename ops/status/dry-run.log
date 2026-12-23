@@ -1,6 +1,8 @@
-Dry run 2026-11-26T16:24:46Z
+Dry run 2026-12-23T23:07:13Z
 OK   Instagram token: @stackbyhq · insights on · token issued 2026-11-21 19:21 UTC, scopes: instagram_basic, instagram_manage_comments, instagram_manage_insights, instagram_content_publish, instagram_manage_messages, instagram_manage_events, public_profile
-OK   YouTube token: Stackby
-OK   Media repo: stackbyhq/stackby-reels-media (public)
+FAIL YouTube token: YouTube auth failed: invalid_grant Bad Request
+OK   Media repo: stackbyhq/stackby-reels-media (public, ready for uploads)
 OK   Telegram: linked
-OK   Video 18-meta-lead-ads-crm: files: reel.mp4, cover.jpg, landscape.mp4, thumb.jpg
+OK   Video 07-google-sheets-to-stackby: files: reel.mp4, cover.jpg, landscape.mp4, thumb.jpg
+OK   Video 26-ai-agents-document-workflows: files: reel.mp4, cover.jpg, landscape.mp4, thumb.jpg
+OK   Video 28-lovable-vs-stackby: files: reel.mp4, cover.jpg, landscape.mp4, thumb.jpg
