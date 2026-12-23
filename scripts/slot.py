@@ -17,8 +17,10 @@ import sys
 import time
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-SLOT = os.environ.get("POST_SLOT_IST", "20:30")        # daily posting time, IST
-WINDOW_END = os.environ.get("POST_WINDOW_END_IST", "22:30")  # latest time a late run may still post, IST
+# kind -> (start, latest start), IST. Reels at 20:30 (= 10:00 ET / 7:00 PT); image posts and carousels at
+# 17:30 (= 7:00 ET, India's commute home) on the days they are scheduled.
+SLOTS = {"image": ("17:30", "19:00"), "reel": (os.environ.get("POST_SLOT_IST", "20:30"), os.environ.get("POST_WINDOW_END_IST", "22:30"))}
+SLOT, WINDOW_END = SLOTS["reel"]
 WAIT_MAX = dt.timedelta(hours=5, minutes=15)           # a job may run 6 h; keep room to post
 
 
@@ -27,15 +29,24 @@ def _at(day, hhmm):
     return dt.datetime.combine(day, dt.time(h, m), IST)
 
 
-def window(t=None):
+def window(t=None, kind="reel"):
     t = (t or dt.datetime.now(dt.timezone.utc)).astimezone(IST)
-    return _at(t.date(), SLOT), _at(t.date(), WINDOW_END)
+    a, b = SLOTS[kind]
+    return _at(t.date(), a), _at(t.date(), b)
+
+
+def current_kind(t=None):
+    """The kind whose posting window is open right now, or None."""
+    t = (t or dt.datetime.now(dt.timezone.utc)).astimezone(IST)
+    for kind in SLOTS:
+        start, end = window(t, kind)
+        if start <= t <= end:
+            return kind
+    return None
 
 
 def in_window(t=None):
-    start, end = window(t)
-    t = (t or dt.datetime.now(dt.timezone.utc)).astimezone(IST)
-    return start <= t <= end
+    return current_kind(t) is not None
 
 
 def today_ist(t=None):
@@ -43,14 +54,13 @@ def today_ist(t=None):
 
 
 def decide(t):
-    start, end = window(t)
-    t = t.astimezone(IST)
-    if t < start:
-        wait = start - t
-        return ("wait", wait) if wait <= WAIT_MAX else ("early", wait)
-    if t <= end:
+    if current_kind(t):
         return ("now", dt.timedelta(0))
-    return ("late", dt.timedelta(0))
+    t = t.astimezone(IST)
+    ahead = sorted(window(t, k)[0] - t for k in SLOTS if window(t, k)[0] > t)
+    if not ahead:
+        return ("late", dt.timedelta(0))
+    return ("wait", ahead[0]) if ahead[0] <= WAIT_MAX else ("early", ahead[0])
 
 
 def main():
@@ -58,7 +68,7 @@ def main():
     out = os.environ.get("GITHUB_OUTPUT")
     t = dt.datetime.now(dt.timezone.utc)
     what, wait = ("now", dt.timedelta(0)) if force else decide(t)
-    print(f"now {t.astimezone(IST):%d %b %H:%M} IST, slot {SLOT} IST, window until {WINDOW_END} IST -> {what}"
+    print(f"now {t.astimezone(IST):%d %b %H:%M} IST, slots {SLOTS} -> {what}"
           + (f" ({wait})" if wait else "") + (" [forced by manual run]" if force else ""))
     if what == "wait":
         time.sleep(wait.total_seconds())

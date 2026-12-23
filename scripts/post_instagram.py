@@ -3,6 +3,7 @@
   EAA…  token -> Instagram API with Facebook Login    (graph.facebook.com; the Instagram professional account
                  must be linked to a Facebook Page the token can see, or set IG_USER_ID)
 The container -> publish -> comment flow is the same on both."""
+import json
 import os
 import time
 
@@ -13,13 +14,16 @@ def fb_login():
     return not os.environ.get("IG_ACCESS_TOKEN", "").startswith("IG")
 
 
-def api():
-    return "https://graph.facebook.com/v21.0" if fb_login() else "https://graph.instagram.com/v21.0"
+def api(ver="v21.0"):
+    return f"https://graph.facebook.com/{ver}" if fb_login() else f"https://graph.instagram.com/{ver}"
 
 
-def _req(method, path, **params):
+TRIAL_VER = "v24.0"  # trial_params (Trial Reels) arrived in the Dec 2025 API update
+
+
+def _req(method, path, _ver="v21.0", **params):
     params["access_token"] = os.environ["IG_ACCESS_TOKEN"]
-    r = requests.request(method, f"{api()}/{path}", params=params if method == "GET" else None, data=params if method != "GET" else None, timeout=120)
+    r = requests.request(method, f"{api(_ver)}/{path}", params=params if method == "GET" else None, data=params if method != "GET" else None, timeout=120)
     j = r.json() if r.text else {}
     if r.status_code >= 400 or "error" in j:
         err = j.get("error", {})
@@ -91,28 +95,20 @@ def find_recent(caption, days=3):
     return None
 
 
-def publish_reel(video_url, caption, cover_url=None, first_comment=None, wait=600):
-    """Create a REELS container, wait until Instagram has processed it, publish, then comment."""
-    existing = find_recent(caption)
-    if existing:
-        print("Instagram: this reel is already on the account, not posting again:", existing["url"])
-        return existing
-    me = account()
-    uid = me["user_id"]
-    params = {"media_type": "REELS", "video_url": video_url, "caption": caption, "share_to_feed": "true"}
-    if cover_url:
-        params["cover_url"] = cover_url
-    container = _req("POST", f"{uid}/media", **params)["id"]
+def _wait(container, wait=600):
     t0 = time.time()
     while True:
         st = _req("GET", container, fields="status_code,status")
         if st.get("status_code") == "FINISHED":
-            break
+            return
         if st.get("status_code") in ("ERROR", "EXPIRED"):
             raise RuntimeError(f"Instagram container {st.get('status_code')}: {st.get('status', '')}")
         if time.time() - t0 > wait:
             raise RuntimeError("Instagram processing timed out")
-        time.sleep(10)
+        time.sleep(5)
+
+
+def _publish(uid, me, container, first_comment):
     media_id = _req("POST", f"{uid}/media_publish", creation_id=container)["id"]
     info = _req("GET", media_id, fields="permalink,timestamp")
     comment_error = None
@@ -122,6 +118,58 @@ def publish_reel(video_url, caption, cover_url=None, first_comment=None, wait=60
         except RuntimeError as e:  # the post is live; a failed comment is reported, not fatal
             comment_error = str(e)
     return {"id": media_id, "url": info.get("permalink"), "username": me.get("username"), "comment_error": comment_error}
+
+
+def publish_images(image_urls, caption, first_comment=None):
+    """One image -> a feed post; 2-10 images -> a carousel. Images must be public JPEGs (4:5 works best)."""
+    existing = find_recent(caption)
+    if existing:
+        print("Instagram: this post is already on the account, not posting again:", existing["url"])
+        return existing
+    me = account()
+    uid = me["user_id"]
+    if len(image_urls) == 1:
+        container = _req("POST", f"{uid}/media", image_url=image_urls[0], caption=caption)["id"]
+    else:
+        kids = []
+        for u in image_urls[:10]:
+            kid = _req("POST", f"{uid}/media", image_url=u, is_carousel_item="true")["id"]
+            _wait(kid, 300)
+            kids.append(kid)
+        container = _req("POST", f"{uid}/media", media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
+    _wait(container, 300)
+    return _publish(uid, me, container, first_comment)
+
+
+def publish_reel(video_url, caption, cover_url=None, first_comment=None, wait=600, trial=False):
+    """Create a REELS container, wait until Instagram has processed it, publish, then comment.
+    trial=True posts it as a Trial Reel (shown to non-followers first; Instagram moves it to the profile
+    and followers by itself if it performs well). If Instagram refuses a trial, it posts as a normal reel."""
+    existing = find_recent(caption)
+    if existing:
+        print("Instagram: this reel is already on the account, not posting again:", existing["url"])
+        return existing
+    me = account()
+    uid = me["user_id"]
+    params = {"media_type": "REELS", "video_url": video_url, "caption": caption, "share_to_feed": "true"}
+    if cover_url:
+        params["cover_url"] = cover_url
+    trial_error = None
+    if trial:
+        try:
+            container = _req("POST", f"{uid}/media", _ver=TRIAL_VER, trial_params=json.dumps({"graduation_strategy": "SS_PERFORMANCE"}), **params)["id"]
+        except RuntimeError as e:
+            trial_error = str(e)[:300]
+            print("Trial Reel refused, posting as a normal reel:", trial_error)
+            trial = False
+    if not trial:
+        container = _req("POST", f"{uid}/media", **params)["id"]
+    _wait(container, wait)
+    res = _publish(uid, me, container, first_comment)
+    res["trial"] = trial
+    if trial_error:
+        res["trial_error"] = trial_error
+    return res
 
 
 def insights(media_id):

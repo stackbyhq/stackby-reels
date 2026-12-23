@@ -24,9 +24,10 @@ from common import CHANNEL, MAX_ATTEMPTS, POSTED, QUEUE, ROOT, git_commit_push, 
 PER_RUN = int(os.environ.get("POSTS_PER_RUN", "1"))  # one video per day
 
 
-def due():
+def due(kind=None):
     t = now()
-    ok = [i for i in items(QUEUE) if i.get("status") in ("queued", "partial") and i.get("at") and parse(i["at"]) <= t and i.get("attempts", 0) < MAX_ATTEMPTS]
+    ok = [i for i in items(QUEUE) if i.get("status") in ("queued", "partial") and i.get("at") and parse(i["at"]) <= t and i.get("attempts", 0) < MAX_ATTEMPTS
+          and (kind is None or i.get("kind", "reel") == kind)]
     return sorted(ok, key=lambda i: i["at"])
 
 
@@ -63,19 +64,43 @@ def latest_state(name):
     return None
 
 
-def posted_today():
-    """True if a video already went up on Instagram in today's posting window (checked against origin/main too)."""
+def posted_today(kind="reel"):
+    """True if something of this kind already went up on Instagram in today's window (checked against origin/main too)."""
     subprocess.run(["git", "pull", "-q", "--ff-only", "origin", "main"], cwd=ROOT)
-    start, _ = slot.window()
+    start, _ = slot.window(kind=kind)
     for folder in (QUEUE, POSTED):
         for i in items(folder):
             ig = i.get("platforms", {}).get("instagram", {})
-            if ig.get("status") == "posted" and ig.get("posted_at") and parse(ig["posted_at"]) >= start:
+            if i.get("kind", "reel") == kind and ig.get("status") == "posted" and ig.get("posted_at") and parse(ig["posted_at"]) >= start:
                 return True
     return False
 
 
+def image_urls(item):
+    from common import gh_repo
+    return [f"https://raw.githubusercontent.com/{gh_repo()}/media/media/{item['name']}/{n}.jpg" for n in range(1, item.get("images", 1) + 1)]
+
+
+def post_images(item):
+    """An image post or carousel: Instagram only, straight from the public media branch."""
+    meta = post_meta(item["name"])
+    p = item["platforms"]
+    item["attempts"] = item.get("attempts", 0) + 1
+    try:
+        res = IG.publish_images(image_urls(item), meta["caption"], meta.get("first_comment"))
+        p["instagram"] = {"status": "posted", "posted_at": iso(now()), **res}
+        item["status"] = "posted"
+    except Exception as e:
+        traceback.print_exc()
+        p["instagram"] = {"status": "failed", "error": str(e)[:500], "failed_at": iso(now())}
+        item["status"] = "failed" if item["attempts"] >= MAX_ATTEMPTS else "partial"
+    item["updated_at"] = iso(now())
+    return item, {}
+
+
 def post_one(item):
+    if item.get("kind", "reel") != "reel":
+        return post_images(item)
     name = item["name"]
     meta = post_meta(name)
     files = media_files(name)
@@ -84,7 +109,7 @@ def post_one(item):
     p = item["platforms"]
     item["attempts"] = item.get("attempts", 0) + 1
     old_ig = p.get("instagram", {}).get("old_id")
-    for plat, run in (("instagram", lambda: post_ig(name, files, meta, old_ig)),
+    for plat, run in (("instagram", lambda: post_ig(name, files, meta, old_ig, trial=bool(old_ig) and os.environ.get("TRIAL_REELS", "reposts") == "reposts")),
                       ("youtube_short", lambda: YT.upload(files["reel.mp4"], meta["yt_title"], meta.get("yt_description", meta["caption"]), meta.get("yt_tags"), short=True)),
                       ("youtube_long", lambda: YT.upload(files["landscape.mp4"], meta.get("yt_long_title", meta["yt_title"]), meta.get("yt_long_description", ""),
                                                          meta.get("yt_tags"), thumb=files.get("thumb.jpg"), short=False))):
@@ -130,14 +155,14 @@ def cover_url(name):
     return None
 
 
-def post_ig(name, files, meta, old_id=None):
+def post_ig(name, files, meta, old_id=None, trial=False):
     if old_id and IG.exists(old_id):
         # a re-post of a reel that went up at a bad time: never put it up twice
         raise RuntimeError(f"the earlier post of this reel ({old_id}) is still on Instagram: delete it in the app, it reposts on the next run")
     cover = cover_url(name) if files.get("cover.jpg") else None
     rel_id, urls, tag = hosting.host(name, {"video": files["reel.mp4"]})
     try:
-        res = IG.publish_reel(urls["video"], meta["caption"], cover, meta.get("first_comment"))
+        res = IG.publish_reel(urls["video"], meta["caption"], cover, meta.get("first_comment"), trial=trial)
         res["cover_url"] = cover
         return res
     finally:
@@ -148,6 +173,8 @@ def summary(item):
     lines = []
     for plat, v in item["platforms"].items():
         label = {"instagram": "Instagram", "youtube_short": "YouTube Short", "youtube_long": "YouTube video"}[plat]
+        if plat == "instagram" and v.get("trial"):
+            label = "Instagram (Trial Reel: shown to non-followers first)"
         if v.get("status") == "posted":
             extra = f" (goes public {v['publish_at']})" if v.get("publish_at") else (" (private: YouTube audit pending)" if v.get("privacy") == "private" else "")
             lines.append(f"✅ {label}: {v.get('url')}{extra}")
@@ -161,15 +188,16 @@ def main():
     if branch != "main":
         print(f"not on main ({branch}): refusing to post")
         return
+    kind = None
     if os.environ.get("FORCE_POST") != "true":
-        if not slot.in_window():
-            start, end = slot.window()
-            print(f"outside the posting window ({start:%H:%M}-{end:%H:%M} IST): not posting")
+        kind = slot.current_kind()
+        if not kind:
+            print(f"outside the posting windows ({slot.SLOTS} IST): not posting")
             return
-        if posted_today():
-            print("a video was already posted today (IST): not posting another")
+        if posted_today(kind):
+            print(f"a {kind} post already went up in today's window: not posting another")
             return
-    todo = [i for i in due() if not old_reel_still_up(i)][:PER_RUN]
+    todo = [i for i in due(kind) if not old_reel_still_up(i)][:PER_RUN]
     if not todo:
         print("nothing due")
         return
