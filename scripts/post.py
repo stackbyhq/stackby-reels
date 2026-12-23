@@ -26,7 +26,31 @@ PER_RUN = int(os.environ.get("POSTS_PER_RUN", "1"))  # one video per day
 
 def due():
     t = now()
-    return [i for i in items(QUEUE) if i.get("status") in ("queued", "partial") and i.get("at") and parse(i["at"]) <= t and i.get("attempts", 0) < MAX_ATTEMPTS]
+    ok = [i for i in items(QUEUE) if i.get("status") in ("queued", "partial") and i.get("at") and parse(i["at"]) <= t and i.get("attempts", 0) < MAX_ATTEMPTS]
+    return sorted(ok, key=lambda i: i["at"])
+
+
+def old_reel_still_up(item):
+    """A re-post waits until its earlier (badly timed) reel has been deleted from Instagram: move it a day on."""
+    ig = item.get("platforms", {}).get("instagram", {})
+    if ig.get("status") == "posted" or not ig.get("old_id"):
+        return False
+    try:
+        if not IG.exists(ig["old_id"]):
+            return False
+    except Exception as e:  # can't tell: don't risk a double post, try again on the next run
+        print(f"{item['name']}: could not check the earlier reel ({e}), not posting it now")
+        return True
+    import datetime as dt
+    nxt = parse(item["at"])
+    while nxt <= now():
+        nxt += dt.timedelta(days=1)
+    item["at"] = iso(nxt)
+    write(os.path.join(QUEUE, f"{item['name']}.json"), item)
+    telegram.send(f"⏸ {CHANNEL}: {item['title']} not reposted yet: its earlier reel is still on Instagram "
+                  f"({ig.get('previous', {}).get('url')}). Delete it in the app; next try {item['at']}")
+    git_commit_push(["queue"], f"waiting for old reel to be deleted: {item['name']} [skip ci]")
+    return True
 
 
 def latest_state(name):
@@ -59,7 +83,8 @@ def post_one(item):
         raise RuntimeError(f"media/{name}/reel.mp4 not found on the media branch")
     p = item["platforms"]
     item["attempts"] = item.get("attempts", 0) + 1
-    for plat, run in (("instagram", lambda: post_ig(name, files, meta)),
+    old_ig = p.get("instagram", {}).get("old_id")
+    for plat, run in (("instagram", lambda: post_ig(name, files, meta, old_ig)),
                       ("youtube_short", lambda: YT.upload(files["reel.mp4"], meta["yt_title"], meta.get("yt_description", meta["caption"]), meta.get("yt_tags"), short=True)),
                       ("youtube_long", lambda: YT.upload(files["landscape.mp4"], meta.get("yt_long_title", meta["yt_title"]), meta.get("yt_long_description", ""),
                                                          meta.get("yt_tags"), thumb=files.get("thumb.jpg"), short=False))):
@@ -105,7 +130,10 @@ def cover_url(name):
     return None
 
 
-def post_ig(name, files, meta):
+def post_ig(name, files, meta, old_id=None):
+    if old_id and IG.exists(old_id):
+        # a re-post of a reel that went up at a bad time: never put it up twice
+        raise RuntimeError(f"the earlier post of this reel ({old_id}) is still on Instagram: delete it in the app, it reposts on the next run")
     cover = cover_url(name) if files.get("cover.jpg") else None
     rel_id, urls, tag = hosting.host(name, {"video": files["reel.mp4"]})
     try:
@@ -141,7 +169,7 @@ def main():
         if posted_today():
             print("a video was already posted today (IST): not posting another")
             return
-    todo = due()[:PER_RUN]
+    todo = [i for i in due() if not old_reel_still_up(i)][:PER_RUN]
     if not todo:
         print("nothing due")
         return

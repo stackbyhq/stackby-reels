@@ -68,6 +68,17 @@ def _norm(s):
     return " ".join((s or "").split())
 
 
+def exists(media_id):
+    """False once a reel has been deleted from the account (Instagram answers code 100 for a missing id)."""
+    try:
+        _req("GET", media_id, fields="id")
+        return True
+    except RuntimeError as e:
+        if "(code 100," in str(e):
+            return False
+        raise
+
+
 def find_recent(caption, days=3):
     """A reel on the account with this exact caption, posted in the last few days (guards against double posting)."""
     import datetime as dt
