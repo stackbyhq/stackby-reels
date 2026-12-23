@@ -37,6 +37,16 @@ def find_recent(title, tok=None, n=15):
     return None
 
 
+def publish_time():
+    """Today's YouTube release time (YT_PUBLISH_IST, default 22:30 IST = 12:00 ET / 9:00 PT), if still ahead."""
+    import datetime as dt
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    h, m = map(int, os.environ.get("YT_PUBLISH_IST", "22:30").split(":"))
+    now = dt.datetime.now(ist)
+    at = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    return at if at - now > dt.timedelta(minutes=15) else None
+
+
 def upload(path, title, description, tags=None, thumb=None, short=True, privacy="public"):
     tok = access_token()
     found = find_recent(title, tok)
@@ -46,6 +56,9 @@ def upload(path, title, description, tags=None, thumb=None, short=True, privacy=
         return {"id": vid, "url": f"https://youtube.com/shorts/{vid}" if short else f"https://youtu.be/{vid}", "privacy": priv or privacy, "thumb_error": None, "deduped": True}
     meta = {"snippet": {"title": title[:100], "description": description[:4900], "tags": tags or [], "categoryId": "28"},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True}}
+    release = publish_time() if privacy == "public" else None
+    if release:  # uploaded now, goes public by itself at the US lunch slot
+        meta["status"].update(privacyStatus="private", publishAt=release.astimezone(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     size = os.path.getsize(path)
     start = _api("POST", "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", tok,
                  headers={"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)},
@@ -62,7 +75,10 @@ def upload(path, title, description, tags=None, thumb=None, short=True, privacy=
             thumb_error = str(e)
     privacy_now = res.get("status", {}).get("privacyStatus", privacy)
     url = f"https://youtube.com/shorts/{vid}" if short else f"https://youtu.be/{vid}"
-    return {"id": vid, "url": url, "privacy": privacy_now, "thumb_error": thumb_error}
+    out = {"id": vid, "url": url, "privacy": privacy_now, "thumb_error": thumb_error}
+    if release:
+        out["publish_at"] = meta["status"]["publishAt"]
+    return out
 
 
 def stats(video_ids):

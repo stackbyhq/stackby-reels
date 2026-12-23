@@ -1,8 +1,9 @@
 name: post-reel
-# Posting slot: 19:00 IST (13:30 UTC), one video a day, never outside 19:00-21:00 IST (scripts/slot.py).
+# Instagram slot: 20:30 IST (15:00 UTC = 10:00 ET / 7:00 PT), one video a day, never outside 20:30-22:30 IST
+# (scripts/slot.py). YouTube uploads at the same time and goes public at 22:30 IST (12:00 ET / 9:00 PT).
 # GitHub starts scheduled runs late, often by hours, so a run starts every 30 minutes: a run that starts up to
-# ~5 h before the slot waits inside the job and posts at 19:00 IST exactly; runs that start too early or after
-# 21:00 IST exit in seconds. Only one run waits at a time, and post.py never posts twice in an IST day.
+# ~5 h before the slot waits inside the job and posts at 20:30 IST exactly; runs that start too early or after
+# 22:30 IST exit in seconds. Only one run waits at a time, and post.py never posts twice in an IST day.
 on:
   schedule:
     - cron: "7,37 * * * *"
@@ -12,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Post now, ignoring the 19:00-21:00 IST window (for tests)"
+        description: "Post now, ignoring the 20:30-22:30 IST window (for tests)"
         type: boolean
         default: false
 concurrency:

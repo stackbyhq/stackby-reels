@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import IST, OUTDIR, PLATFORMS, QUEUE, REELS, ROOT, items, iso, now, parse, sh, write  # noqa: E402
 
-SLOTS = ["19:00"]  # daily posting slot, IST (19:00 IST = 13:30 UTC); post.py only posts 19:00-21:00 IST
+SLOTS = ["20:30"]  # Instagram slot, IST (= 10:00 ET / 7:00 PT); YouTube goes public 22:30 IST (= 12:00 ET)
 MEDIA_WT = os.path.join(ROOT, ".media")
 FILES = ("reel.mp4", "cover.jpg", "landscape.mp4", "thumb.jpg")
 

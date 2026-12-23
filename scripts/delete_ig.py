@@ -58,9 +58,9 @@ def main(names):
         write(os.path.join(QUEUE, f"{name}.json"), item)
         if os.path.abspath(path).startswith(os.path.abspath(POSTED)):
             os.remove(path)
-        (deleted if gone else manual).append(f"{name}: {ig.get('url')} -> reposts {item['at'][:10]} 19:00 IST")
-    git_commit_push(["queue", "posted"], f"re-queued for 19:00 IST: {len(deleted) + len(manual)} reels [skip ci]")
-    msg = f"🔁 {CHANNEL}: {len(deleted) + len(manual)} badly timed reels re-queued for 19:00 IST"
+        (deleted if gone else manual).append(f"{name}: {ig.get('url')} -> reposts {item['at'][:10]} 20:30 IST")
+    git_commit_push(["queue", "posted"], f"re-queued for 20:30 IST: {len(deleted) + len(manual)} reels [skip ci]")
+    msg = f"🔁 {CHANNEL}: {len(deleted) + len(manual)} badly timed reels re-queued for 20:30 IST"
     if deleted:
         msg += "\n\nRemoved from Instagram:\n" + "\n".join(deleted)
     if manual:

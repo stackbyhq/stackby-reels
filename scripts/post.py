@@ -149,7 +149,7 @@ def summary(item):
     for plat, v in item["platforms"].items():
         label = {"instagram": "Instagram", "youtube_short": "YouTube Short", "youtube_long": "YouTube video"}[plat]
         if v.get("status") == "posted":
-            extra = " (private: YouTube audit pending)" if v.get("privacy") == "private" else ""
+            extra = f" (goes public {v['publish_at']})" if v.get("publish_at") else (" (private: YouTube audit pending)" if v.get("privacy") == "private" else "")
             lines.append(f"✅ {label}: {v.get('url')}{extra}")
         else:
             lines.append(f"❌ {label}: {v.get('error', v.get('status'))}")

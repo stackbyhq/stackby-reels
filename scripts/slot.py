@@ -17,8 +17,8 @@ import sys
 import time
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-SLOT = os.environ.get("POST_SLOT_IST", "19:00")        # daily posting time, IST
-WINDOW_END = os.environ.get("POST_WINDOW_END_IST", "21:00")  # latest time a late run may still post, IST
+SLOT = os.environ.get("POST_SLOT_IST", "20:30")        # daily posting time, IST
+WINDOW_END = os.environ.get("POST_WINDOW_END_IST", "22:30")  # latest time a late run may still post, IST
 WAIT_MAX = dt.timedelta(hours=5, minutes=15)           # a job may run 6 h; keep room to post
 
 
