@@ -2,18 +2,28 @@
  "name": "04-performance-ads-portal",
  "title": "Performance Ads Portal",
  "at": "2027-01-16T13:30:00Z",
- "status": "hold",
+ "status": "queued",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "posted",
-   "posted_at": "2026-12-08T03:20:01Z",
-   "id": "17993340744089996",
-   "url": "https://www.instagram.com/reel/DgrBZ92Cq9a/",
-   "username": "stackbyhq",
-   "comment_error": null,
-   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/04-performance-ads-portal/cover.jpg"
+   "status": "pending",
+   "old_id": "17993340744089996",
+   "previous": {
+    "id": "17993340744089996",
+    "url": "https://www.instagram.com/reel/DgrBZ92Cq9a/",
+    "posted_at": "2026-12-08T03:20:01Z",
+    "requeued_at": "2026-12-23T22:50:26Z",
+    "stats": {
+     "views": 45,
+     "reach": 27,
+     "likes": 1,
+     "comments": 1,
+     "shares": 0,
+     "saved": 0
+    },
+    "deleted_by_api": false
+   }
   },
   "youtube_short": {
    "status": "failed",
@@ -26,6 +36,5 @@
    "failed_at": "2026-12-08T03:20:02Z"
   }
  },
- "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
  "updated_at": "2026-12-08T03:20:02Z"
 }
