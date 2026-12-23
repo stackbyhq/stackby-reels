@@ -14,13 +14,14 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import archive  # noqa: E402
+import slot  # noqa: E402
 import hosting  # noqa: E402
 import post_instagram as IG  # noqa: E402
 import post_youtube as YT  # noqa: E402
 import telegram  # noqa: E402
 from common import CHANNEL, MAX_ATTEMPTS, POSTED, QUEUE, ROOT, git_commit_push, iso, items, media_files, now, parse, post_meta, sh, write  # noqa: E402
 
-PER_RUN = int(os.environ.get("POSTS_PER_RUN", "2"))  # keeps YouTube within its daily quota
+PER_RUN = int(os.environ.get("POSTS_PER_RUN", "1"))  # one video per day
 
 
 def due():
@@ -36,6 +37,18 @@ def latest_state(name):
         if r.returncode == 0:
             return json.loads(r.stdout)
     return None
+
+
+def posted_today():
+    """True if a video already went up on Instagram in today's posting window (checked against origin/main too)."""
+    subprocess.run(["git", "pull", "-q", "--ff-only", "origin", "main"], cwd=ROOT)
+    start, _ = slot.window()
+    for folder in (QUEUE, POSTED):
+        for i in items(folder):
+            ig = i.get("platforms", {}).get("instagram", {})
+            if ig.get("status") == "posted" and ig.get("posted_at") and parse(ig["posted_at"]) >= start:
+                return True
+    return False
 
 
 def post_one(item):
@@ -120,6 +133,14 @@ def main():
     if branch != "main":
         print(f"not on main ({branch}): refusing to post")
         return
+    if os.environ.get("FORCE_POST") != "true":
+        if not slot.in_window():
+            start, end = slot.window()
+            print(f"outside the posting window ({start:%H:%M}-{end:%H:%M} IST): not posting")
+            return
+        if posted_today():
+            print("a video was already posted today (IST): not posting another")
+            return
     todo = due()[:PER_RUN]
     if not todo:
         print("nothing due")
