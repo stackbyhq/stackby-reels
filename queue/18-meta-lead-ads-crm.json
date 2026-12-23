@@ -1,18 +1,29 @@
 {
  "name": "18-meta-lead-ads-crm",
  "title": "Meta Lead Ads CRM Portal",
- "at": "2026-11-26T16:24:08Z",
- "status": "posted",
+ "at": "2027-01-02T15:00:00Z",
+ "status": "queued",
  "queued_at": "2026-11-21T21:10:46Z",
- "attempts": 2,
+ "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "posted",
-   "posted_at": "2026-11-26T16:27:47Z",
-   "id": "18112645127569244",
-   "url": "https://www.instagram.com/reel/DgNiCOJuDtc/",
-   "username": "stackbyhq",
-   "comment_error": null
+   "status": "pending",
+   "old_id": "18112645127569244",
+   "previous": {
+    "id": "18112645127569244",
+    "url": "https://www.instagram.com/reel/DgNiCOJuDtc/",
+    "posted_at": "2026-11-26T16:27:47Z",
+    "requeued_at": "2026-12-23T22:55:04Z",
+    "stats": {
+     "views": 147,
+     "reach": 110,
+     "likes": 2,
+     "comments": 1,
+     "shares": 1,
+     "saved": 0
+    },
+    "deleted_by_api": false
+   }
   },
   "youtube_short": {
    "status": "posted",

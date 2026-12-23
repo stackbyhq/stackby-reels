@@ -1,19 +1,22 @@
 {
  "name": "23-softr-vs-stackby",
  "title": "Softr vs Stackby",
- "at": "2026-12-03T14:00:00Z",
- "status": "hold",
+ "at": "2027-01-12T15:00:00Z",
+ "status": "queued",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "posted",
-   "posted_at": "2026-12-03T16:14:31Z",
-   "id": "18131591761892146",
-   "url": "https://www.instagram.com/reel/DgfiEUPzUMS/",
-   "username": "stackbyhq",
-   "comment_error": null,
-   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/23-softr-vs-stackby/cover.jpg"
+   "status": "pending",
+   "old_id": "18131591761892146",
+   "previous": {
+    "id": "18131591761892146",
+    "url": "https://www.instagram.com/reel/DgfiEUPzUMS/",
+    "posted_at": "2026-12-03T16:14:31Z",
+    "requeued_at": "2026-12-23T22:55:04Z",
+    "stats": null,
+    "deleted_by_api": false
+   }
   },
   "youtube_short": {
    "status": "failed",
@@ -26,6 +29,5 @@
    "failed_at": "2026-12-03T16:14:31Z"
   }
  },
- "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
  "updated_at": "2026-12-03T16:14:31Z"
 }

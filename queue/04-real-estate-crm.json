@@ -1,19 +1,22 @@
 {
  "name": "04-real-estate-crm",
  "title": "Real Estate CRM & Portal",
- "at": "2026-12-02T14:00:00Z",
- "status": "hold",
+ "at": "2027-01-18T15:00:00Z",
+ "status": "queued",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "posted",
-   "posted_at": "2026-12-02T15:07:15Z",
-   "id": "18129845380911007",
-   "url": "https://www.instagram.com/reel/Dgc1k_aSKI2/",
-   "username": "stackbyhq",
-   "comment_error": null,
-   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/04-real-estate-crm/cover.jpg"
+   "status": "pending",
+   "old_id": "18129845380911007",
+   "previous": {
+    "id": "18129845380911007",
+    "url": "https://www.instagram.com/reel/Dgc1k_aSKI2/",
+    "posted_at": "2026-12-02T15:07:15Z",
+    "requeued_at": "2026-12-23T22:55:04Z",
+    "stats": null,
+    "deleted_by_api": false
+   }
   },
   "youtube_short": {
    "status": "failed",
@@ -26,6 +29,5 @@
    "failed_at": "2026-12-02T15:07:17Z"
   }
  },
- "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
  "updated_at": "2026-12-02T15:07:17Z"
 }

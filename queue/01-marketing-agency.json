@@ -1,18 +1,22 @@
 {
  "name": "01-marketing-agency",
  "title": "Marketing Agency Client Portal",
- "at": "2026-11-29T07:00:00Z",
- "status": "hold",
+ "at": "2026-12-30T15:00:00Z",
+ "status": "queued",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "posted",
-   "posted_at": "2026-11-29T16:11:41Z",
-   "id": "18120964205044658",
-   "url": "https://www.instagram.com/reel/DgVOkEkBTKa/",
-   "username": "stackbyhq",
-   "comment_error": null
+   "status": "pending",
+   "old_id": "18120964205044658",
+   "previous": {
+    "id": "18120964205044658",
+    "url": "https://www.instagram.com/reel/DgVOkEkBTKa/",
+    "posted_at": "2026-11-29T16:11:41Z",
+    "requeued_at": "2026-12-23T22:55:04Z",
+    "stats": null,
+    "deleted_by_api": false
+   }
   },
   "youtube_short": {
    "status": "pending",
@@ -23,6 +27,5 @@
    "last_error": "YouTube auth failed: invalid_grant Token has been expired or revoked."
   }
  },
- "updated_at": "2026-11-29T16:21:57Z",
- "hold_reason": "Instagram posted; YouTube waiting for a renewed YouTube login (YT_REFRESH_TOKEN)"
+ "updated_at": "2026-11-29T16:21:57Z"
 }
