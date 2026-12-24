@@ -1,0 +1,15 @@
+{
+ "name": "c08-client-updates",
+ "title": "Hey Any Update",
+ "kind": "image",
+ "images": 6,
+ "at": "2027-01-25T12:00:00Z",
+ "status": "queued",
+ "queued_at": "2026-12-24T20:10:42Z",
+ "attempts": 0,
+ "platforms": {
+  "instagram": {
+   "status": "pending"
+  }
+ }
+}
