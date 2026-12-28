@@ -1,0 +1,22 @@
+{
+ "name": "p02-locked",
+ "title": "The File Is Locked",
+ "kind": "image",
+ "images": 1,
+ "at": "2026-12-28T12:00:00Z",
+ "status": "posted",
+ "queued_at": "2026-12-23T23:12:18Z",
+ "attempts": 1,
+ "platforms": {
+  "instagram": {
+   "status": "posted",
+   "posted_at": "2026-12-28T12:00:37Z",
+   "id": "17920396572590746",
+   "url": "https://www.instagram.com/p/Dhfc_GRjM8h/",
+   "username": "stackbyhq",
+   "comment_error": null
+  }
+ },
+ "updated_at": "2026-12-28T12:00:37Z",
+ "archive": "https://github.com/stackbyhq/stackby-reels/releases/tag/posted-p02-locked"
+}
