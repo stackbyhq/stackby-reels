@@ -109,7 +109,7 @@ def post_one(item):
     p = item["platforms"]
     item["attempts"] = item.get("attempts", 0) + 1
     old_ig = p.get("instagram", {}).get("old_id")
-    for plat, run in (("instagram", lambda: post_ig(name, files, meta, old_ig, trial=bool(old_ig) and os.environ.get("TRIAL_REELS", "reposts") == "reposts")),
+    for plat, run in (("instagram", lambda: post_ig(name, files, meta, old_ig, trial=bool(old_ig) and os.environ.get("TRIAL_REELS", "off") == "reposts")),
                       ("youtube_short", lambda: YT.upload(files["reel.mp4"], meta["yt_title"], meta.get("yt_description", meta["caption"]), meta.get("yt_tags"), short=True)),
                       ("youtube_long", lambda: YT.upload(files["landscape.mp4"], meta.get("yt_long_title", meta["yt_title"]), meta.get("yt_long_description", ""),
                                                          meta.get("yt_tags"), thumb=files.get("thumb.jpg"), short=False))):

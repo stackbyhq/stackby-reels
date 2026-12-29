@@ -16,6 +16,10 @@ on:
         description: "Post now, ignoring the 20:30-22:30 IST window (for tests)"
         type: boolean
         default: false
+      not_before:
+        description: "Internal: skip posting windows that start before this UTC time"
+        type: string
+        default: ""
 concurrency:
   group: post-reel
   cancel-in-progress: false
@@ -24,6 +28,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    permissions:
+      contents: write
+      actions: write
     env:
       CHANNEL_NAME: Stackby
       MEDIA_REPO: ${{ vars.MEDIA_REPO || 'stackbyhq/stackby-reels-media' }}
@@ -39,6 +46,8 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
       FORCE_POST: ${{ inputs.force && 'true' || 'false' }}
+      NOT_BEFORE: ${{ inputs.not_before }}
+      DISPATCH_TOKEN: ${{ secrets.BOT_PAT || github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,3 +72,5 @@ jobs:
         run: python scripts/setup_check.py
       - if: steps.slot.outputs.go == 'true'
         run: python scripts/post.py
+      - if: always() && inputs.force != true
+        run: python3 slotcheck/scripts/slot.py chain
