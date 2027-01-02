@@ -1,0 +1,29 @@
+name: yt-reauth
+# Renew the YouTube login from the browser: run once without a code (sends a sign-in link on Telegram),
+# then run again with the address of the page Google redirects to.
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Leave empty to get the sign-in link. Then paste the full http://127.0.0.1:8765/?...code=... address here"
+        type: string
+        default: ""
+jobs:
+  reauth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Sign-in link / save token
+        env:
+          CODE: ${{ inputs.code }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          BOT_PAT: ${{ secrets.BOT_PAT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          echo "::add-mask::$CODE"
+          python scripts/yt_reauth.py
