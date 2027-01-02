@@ -55,7 +55,7 @@ jobs:
           sparse-checkout-cone-mode: false
           path: slotcheck
       - id: slot
-        run: python3 slotcheck/scripts/slot.py
+        run: cp slotcheck/scripts/slot.py "$RUNNER_TEMP/slot.py" && python3 "$RUNNER_TEMP/slot.py"
       - if: steps.slot.outputs.go == 'true'
         uses: actions/checkout@v4
         with:
@@ -73,4 +73,4 @@ jobs:
       - if: steps.slot.outputs.go == 'true'
         run: python scripts/post.py
       - if: always() && inputs.force != true
-        run: python3 slotcheck/scripts/slot.py chain
+        run: python3 "$RUNNER_TEMP/slot.py" chain  # the full checkout above wipes slotcheck/
