@@ -2,18 +2,31 @@
  "name": "28-lovable-vs-stackby",
  "title": "Lovable vs Stackby",
  "at": "2026-12-26T15:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2026-11-21T21:10:46Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "posted",
+   "posted_at": "2027-01-02T15:01:51Z",
+   "id": "18030403655938877",
+   "url": "https://www.instagram.com/reel/DhspmpviMGm/",
+   "username": "stackbyhq",
+   "comment_error": null,
+   "trial": false,
+   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/28-lovable-vs-stackby/cover.jpg"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2027-01-02T15:01:51Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2027-01-02T15:01:52Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2027-01-02T15:01:52Z"
 }
