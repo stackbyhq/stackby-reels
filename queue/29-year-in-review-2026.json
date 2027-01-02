@@ -2,18 +2,31 @@
  "name": "29-year-in-review-2026",
  "title": "Stackby 2026 Year in Review",
  "at": "2026-12-01T00:00:00Z",
- "status": "queued",
+ "status": "hold",
  "queued_at": "2027-01-02T12:26:06Z",
  "attempts": 0,
  "platforms": {
   "instagram": {
-   "status": "pending"
+   "status": "posted",
+   "posted_at": "2027-01-02T12:30:08Z",
+   "id": "18010517544033631",
+   "url": "https://www.instagram.com/reel/DhsYOh7CWjP/",
+   "username": "stackbyhq",
+   "comment_error": null,
+   "trial": false,
+   "cover_url": "https://raw.githubusercontent.com/stackbyhq/stackby-reels/media/media/29-year-in-review-2026/cover.jpg"
   },
   "youtube_short": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2027-01-02T12:30:09Z"
   },
   "youtube_long": {
-   "status": "pending"
+   "status": "failed",
+   "error": "YouTube auth failed: invalid_grant Bad Request",
+   "failed_at": "2027-01-02T12:30:09Z"
   }
- }
+ },
+ "hold_reason": "YouTube login expired: renew YT_REFRESH_TOKEN (README, YouTube step 4), then re-queue",
+ "updated_at": "2027-01-02T12:30:09Z"
 }
